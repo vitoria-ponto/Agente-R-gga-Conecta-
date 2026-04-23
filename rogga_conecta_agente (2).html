@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agente Rôgga Conecta</title>
+<style>
+  :root {
+    --rogga-navy: #1a2b4a;
+    --rogga-blue: #2563a8;
+    --rogga-lightblue: #4a9fd4;
+    --rogga-gray: #f4f5f7;
+    --rogga-border: #dde2ea;
+    --rogga-text: #1a2030;
+    --rogga-muted: #6b7280;
+    --rogga-white: #ffffff;
+    --rogga-accent: #e8f0fb;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Amiko','Segoe UI',sans-serif; background: var(--rogga-gray); color: var(--rogga-text); min-height: 100vh; display: flex; flex-direction: column; }
+
+  header { background: var(--rogga-navy); padding: 18px 28px; display: flex; align-items: center; gap: 14px; border-bottom: 2px solid var(--rogga-blue); }
+  .logo-text { font-size: 22px; font-weight: 700; color: #fff; letter-spacing: -0.5px; }
+  .logo-text span { color: var(--rogga-lightblue); }
+  .badge { font-size: 11px; background: var(--rogga-blue); color: #fff; padding: 3px 10px; border-radius: 20px; letter-spacing: 0.5px; margin-left: auto; opacity: 0.9; }
+
+  .layout { display: flex; flex: 1; max-width: 980px; margin: 0 auto; width: 100%; gap: 0; padding: 24px 16px; }
+  .sidebar { width: 230px; flex-shrink: 0; padding-right: 20px; }
+  .sidebar-title { font-size: 11px; font-weight: 700; color: var(--rogga-muted); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 12px; }
+  .format-btn { display: block; width: 100%; text-align: left; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--rogga-border); background: var(--rogga-white); cursor: pointer; font-size: 13px; color: var(--rogga-text); margin-bottom: 6px; transition: all 0.15s; font-family: inherit; }
+  .format-btn:hover { background: var(--rogga-accent); border-color: var(--rogga-lightblue); }
+  .format-btn.active { background: var(--rogga-navy); color: #fff; border-color: var(--rogga-navy); }
+  .format-btn .icon { margin-right: 7px; font-size: 15px; }
+  .pillar-section { margin-top: 20px; }
+  .pillar-tag { display: inline-block; font-size: 11px; padding: 4px 10px; border-radius: 20px; cursor: pointer; margin: 3px 3px 3px 0; border: 1px solid transparent; transition: all 0.15s; font-family: inherit; }
+  .pillar-tag.p1 { background: #e8f4fd; color: #1a5a8a; border-color: #b5d4f4; }
+  .pillar-tag.p2 { background: #eaf3de; color: #3b6d11; border-color: #c0dd97; }
+  .pillar-tag.p3 { background: #faeeda; color: #854f0b; border-color: #fac775; }
+  .pillar-tag.p4 { background: #fbeaf0; color: #993556; border-color: #f4c0d1; }
+  .pillar-tag.active, .pillar-tag:hover { opacity: 0.75; }
+
+  .main { flex: 1; min-width: 0; }
+  .chat-box { background: var(--rogga-white); border: 1px solid var(--rogga-border); border-radius: 12px; display: flex; flex-direction: column; height: 570px; overflow: hidden; }
+  .messages { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+  .msg { display: flex; gap: 10px; align-items: flex-start; max-width: 88%; }
+  .msg.user { margin-left: auto; flex-direction: row-reverse; }
+  .avatar { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex-shrink: 0; color: #fff; }
+  .avatar.bot { background: var(--rogga-navy); }
+  .avatar.user { background: var(--rogga-blue); }
+  .bubble { padding: 12px 15px; border-radius: 12px; font-size: 13.5px; line-height: 1.65; }
+  .msg.bot .bubble { background: var(--rogga-gray); border: 1px solid var(--rogga-border); border-top-left-radius: 3px; color: var(--rogga-text); }
+  .msg.user .bubble { background: var(--rogga-navy); color: #fff; border-top-right-radius: 3px; }
+  .bubble pre { white-space: pre-wrap; font-family: inherit; font-size: 13px; }
+  .typing { display: flex; align-items: center; gap: 5px; padding: 10px 14px; }
+  .typing span { width: 7px; height: 7px; background: var(--rogga-muted); border-radius: 50%; animation: blink 1.2s infinite; }
+  .typing span:nth-child(2) { animation-delay: 0.2s; }
+  .typing span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes blink { 0%,80%,100%{opacity:.3} 40%{opacity:1} }
+
+  .upload-bar { border-top: 1px solid var(--rogga-border); padding: 8px 14px; background: #fafbfc; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-height: 44px; }
+  .upload-label { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--rogga-blue); cursor: pointer; padding: 5px 12px; border: 1px dashed var(--rogga-lightblue); border-radius: 8px; background: var(--rogga-accent); transition: all 0.15s; white-space: nowrap; font-family: inherit; }
+  .upload-label:hover { background: #d0e4f7; }
+  .upload-label input { display: none; }
+  .attachment-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; padding: 4px 10px; border-radius: 20px; background: var(--rogga-navy); color: #fff; max-width: 220px; }
+  .attachment-pill span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .attachment-pill button { background: none; border: none; color: rgba(255,255,255,0.65); cursor: pointer; font-size: 14px; line-height: 1; padding: 0 2px; }
+  .attachment-pill button:hover { color: #fff; }
+  .processing-pill { font-size: 11px; color: var(--rogga-muted); font-style: italic; }
+
+  .context-chips { display: flex; gap: 6px; padding: 8px 14px 0; flex-wrap: wrap; background: #fafbfc; }
+  .chip { font-size: 11px; padding: 4px 10px; border-radius: 20px; border: 1px solid var(--rogga-border); background: #fff; cursor: pointer; color: var(--rogga-text); font-family: inherit; transition: all 0.15s; }
+  .chip:hover { background: var(--rogga-accent); border-color: var(--rogga-lightblue); }
+
+  .input-area { border-top: 1px solid var(--rogga-border); padding: 12px 14px; display: flex; gap: 10px; align-items: flex-end; background: #fafbfc; }
+  textarea { flex: 1; border: 1px solid var(--rogga-border); border-radius: 8px; padding: 9px 12px; font-size: 13.5px; font-family: inherit; resize: none; height: 42px; line-height: 1.5; color: var(--rogga-text); background: #fff; transition: border-color 0.15s; }
+  textarea:focus { outline: none; border-color: var(--rogga-lightblue); }
+  .send-btn { background: var(--rogga-navy); color: #fff; border: none; border-radius: 8px; padding: 0 18px; height: 42px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; transition: background 0.15s; white-space: nowrap; }
+  .send-btn:hover { background: var(--rogga-blue); }
+  .send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .copy-btn { font-size: 11px; color: var(--rogga-blue); background: none; border: none; cursor: pointer; padding: 4px 6px; border-radius: 4px; margin-top: 8px; font-family: inherit; }
+  .copy-btn:hover { background: var(--rogga-accent); }
+  .empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; color: var(--rogga-muted); text-align: center; gap: 8px; padding: 20px; }
+  .empty-state .big { font-size: 32px; }
+  .empty-state p { font-size: 13px; max-width: 290px; line-height: 1.6; }
+  .error-msg { color: #c0392b; font-size: 13px; }
+
+  @media (max-width: 680px) { .layout { flex-direction: column; padding: 12px; } .sidebar { width: 100%; padding-right: 0; padding-bottom: 16px; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div style="width:36px;height:36px;background:var(--rogga-blue);border-radius:8px;display:flex;align-items:center;justify-content:center;">
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8" stroke="#fff" stroke-width="1.5"/><path d="M7 13 L10 7 L13 13" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+  <div class="logo-text">RÔGGA <span>conecta</span></div>
+  <div class="badge">Agente de Conteúdo IA</div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-title">Formato</div>
+    <button class="format-btn active" onclick="selectFormat(this,'reels')"><span class="icon">🎬</span>Roteiro de Reels</button>
+    <button class="format-btn" onclick="selectFormat(this,'carrossel')"><span class="icon">🃏</span>Carrossel</button>
+    <button class="format-btn" onclick="selectFormat(this,'post')"><span class="icon">🖼️</span>Post Estático</button>
+    <button class="format-btn" onclick="selectFormat(this,'legenda')"><span class="icon">✍️</span>Legenda Instagram</button>
+    <button class="format-btn" onclick="selectFormat(this,'ambos')"><span class="icon">📦</span>Roteiro + Legenda</button>
+
+    <div class="pillar-section">
+      <div class="sidebar-title" style="margin-top:0">Pilar</div>
+      <button class="pillar-tag p1 active" onclick="selectPillar(this,'reconhecimento')">🏆 Reconhecimento</button>
+      <button class="pillar-tag p2" onclick="selectPillar(this,'informacao')">📊 Informação</button>
+      <button class="pillar-tag p3" onclick="selectPillar(this,'bastidores')">🎥 Bastidores</button>
+      <button class="pillar-tag p4" onclick="selectPillar(this,'comunidade')">🤝 Comunidade</button>
+    </div>
+
+    <div style="margin-top:24px">
+      <div class="sidebar-title">Dicas de uso</div>
+      <p style="font-size:12px;color:var(--rogga-muted);line-height:1.65">
+        Anexe uma LE, briefing ou apresentação como referência. O agente usa o documento como contexto para gerar o conteúdo.
+      </p>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="chat-box">
+      <div class="messages" id="messages">
+        <div class="empty-state" id="empty">
+          <div class="big">🏗️</div>
+          <strong style="color:var(--rogga-navy);font-size:15px">Agente Rôgga Conecta</strong>
+          <p>Anexe uma LE ou briefing, selecione o formato e o pilar, e descreva o conteúdo que precisa criar.</p>
+        </div>
+      </div>
+
+      <div class="context-chips">
+        <button class="chip" onclick="useChip(this)">Personagem: Mari</button>
+        <button class="chip" onclick="useChip(this)">Cenário: escritório</button>
+        <button class="chip" onclick="useChip(this)">Duração: ~30s</button>
+        <button class="chip" onclick="useChip(this)">Trilha: animada</button>
+        <button class="chip" onclick="useChip(this)">Trilha: tranquila</button>
+        <button class="chip" onclick="useChip(this)">Almoço dos Campeões</button>
+        <button class="chip" onclick="useChip(this)">Lançamento de empreendimento</button>
+      </div>
+
+      <div class="upload-bar">
+        <label class="upload-label">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 1v9M5 4l3-3 3 3M2 11v2a1 1 0 001 1h10a1 1 0 001-1v-2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Anexar PDF ou imagem
+          <input type="file" id="file-input" accept=".pdf,image/png,image/jpeg,image/webp,image/gif" onchange="handleFile(event)">
+        </label>
+        <div id="attachment-display"></div>
+      </div>
+
+      <div class="input-area">
+        <textarea id="input" placeholder="Ex: Crie o carrossel do conteúdo 03 da LE de Abril..." onkeydown="handleKey(event)"></textarea>
+        <button class="send-btn" id="send-btn" onclick="sendMessage()">Enviar →</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+let selectedFormat = 'reels';
+let selectedPillar = 'reconhecimento';
+let isLoading = false;
+let history = [];
+let attachmentData = null;
+
+function selectFormat(el, val) {
+  document.querySelectorAll('.format-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  selectedFormat = val;
+}
+
+function selectPillar(el, val) {
+  document.querySelectorAll('.pillar-tag').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  selectedPillar = val;
+}
+
+function useChip(el) {
+  const inp = document.getElementById('input');
+  const text = el.textContent.trim();
+  const cur = inp.value.trim();
+  inp.value = cur ? cur + ', ' + text.toLowerCase() : text;
+  inp.focus();
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+
+async function handleFile(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const display = document.getElementById('attachment-display');
+  display.innerHTML = '<span class="processing-pill">⏳ Lendo arquivo...</span>';
+  try {
+    if (file.type === 'application/pdf') {
+      const text = await extractPdfText(file);
+      attachmentData = { type: 'pdf', content: text, name: file.name };
+    } else if (file.type.startsWith('image/')) {
+      const b64 = await toBase64(file);
+      attachmentData = { type: 'image', content: b64, mediaType: file.type, name: file.name };
+    } else {
+      display.innerHTML = '<span class="error-msg">⚠️ Formato não suportado.</span>';
+      return;
+    }
+    renderPill(file.name);
+  } catch (err) {
+    display.innerHTML = '<span class="error-msg">⚠️ Erro ao ler o arquivo.</span>';
+  }
+  e.target.value = '';
+}
+
+async function extractPdfText(file) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const buffer = await file.arrayBuffer();
+  const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
+  let txt = '';
+  for (let i = 1; i <= pdf.numPages; i++) {
+    const page = await pdf.getPage(i);
+    const content = await page.getTextContent();
+    txt += content.items.map(x => x.str).join(' ') + '\n';
+  }
+  return txt.trim();
+}
+
+function toBase64(file) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(r.result.split(',')[1]);
+    r.onerror = rej;
+    r.readAsDataURL(file);
+  });
+}
+
+function renderPill(name) {
+  const short = name.length > 28 ? name.slice(0, 25) + '…' : name;
+  document.getElementById('attachment-display').innerHTML =
+    `<div class="attachment-pill"><span>📎 ${short}</span><button onclick="removeAttachment()">✕</button></div>`;
+}
+
+function removeAttachment() {
+  attachmentData = null;
+  document.getElementById('attachment-display').innerHTML = '';
+}
+
+function buildUserContent(text) {
+  if (!attachmentData) return text;
+  if (attachmentData.type === 'image') {
+    return [
+      { type: 'image', source: { type: 'base64', media_type: attachmentData.mediaType, data: attachmentData.content } },
+      { type: 'text', text: `[Arquivo: ${attachmentData.name}]\n${text}` }
+    ];
+  }
+  return `[Arquivo de referência: ${attachmentData.name}]\n\nCONTEÚDO DO DOCUMENTO:\n${attachmentData.content.slice(0, 12000)}\n\n---\n\nSOLICITAÇÃO: ${text}`;
+}
+
+const PILLAR_LABELS = { reconhecimento: 'Reconhecimento & Premiação', informacao: 'Informação & Atualização', bastidores: 'Bastidores & Cultura', comunidade: 'Comunidade' };
+const FORMAT_LABELS = { reels: 'Roteiro de Reels', carrossel: 'Carrossel', post: 'Post Estático (Card Único)', legenda: 'Legenda para Instagram', ambos: 'Roteiro de Reels + Legenda para Instagram' };
+
+function buildSystemPrompt() {
+  return `Você é o Agente de Conteúdo do Rôgga Conecta, canal Instagram da construtora Rôgga Empreendimentos voltado para corretores parceiros em Santa Catarina.
+
+IDENTIDADE DA MARCA
+- Tom de voz: leve, próximo, motivador, informal mas profissional, "gente falando com gente"
+- Sem jargões técnicos excessivos, mas com credibilidade e dados reais
+- Celebrar conquistas, incentivar o próximo passo. Nunca sensacionalista.
+
+PERSONA DO PÚBLICO
+- Fernanda, 33 anos, corretora com 5-7 anos de experiência em SC
+- Alta presença no Instagram para networking e captação
+- Quer conteúdo objetivo, prático, que ajude a vender mais
+- Pouco tempo — prefere conteúdos curtos e aplicáveis
+
+4 PILARES DE CONTEÚDO
+1. Reconhecimento & Premiação: corretores campeões, cases, campanhas comerciais
+2. Informação & Atualização: dados, tendências, lançamentos, quadro "Conectando o Mercado"
+3. Bastidores & Cultura: dia a dia do time, eventos internos, treinamentos
+4. Comunidade: participação ativa dos corretores, engajamento, quiz, SAC
+
+FORMATO ROTEIRO DE REELS (tabela com 3 colunas)
+CENA | LETTERING | LOCUÇÃO/FALA/SOM
+- Entre 20" e 100", trilha animada ou tranquila conforme o tema
+- Ao final: sugestão de legenda com CTA e hashtags
+
+FORMATO CARROSSEL
+- Cards numerados: Card 01, Card 02...
+- Card 01: chamada forte + texto de apoio curto
+- Cards intermediários: um ponto por card, linguagem direta (2-4 linhas)
+- Card final: CTA claro
+- Ao final: sugestão de legenda com CTA e hashtags
+
+FORMATO POST ESTÁTICO (CARD ÚNICO)
+- Chamada principal + texto de apoio (máx 3-4 linhas)
+- Card autoexplicativo, impactante e limpo
+- Ao final: sugestão de legenda com CTA e hashtags
+
+PERSONAGENS RECORRENTES
+- Mari: principal porta-voz, dinâmica, fala direto para a câmera
+- Marcela: gerente comercial, participações em duo com Mari
+- Tales: gerente de vendas, aparece em empreendimentos
+
+EMPREENDIMENTOS RÔGGA
+Litoral: Blue One Home Club (Piçarras), Amanay Beach Club (Itapoá), Jardim da Costa Urban Club (Barra Velha), Bersi Home Club (Penha)
+Cidade: Polinésia Urban Club (Joinville), Urban Azaleia (Joinville), Urban Hannover (Jaraguá do Sul), Itajaí Urban Club (Itajaí), Grant Home Club (87% concluído)
+
+PROGRAMAS ESPECIAIS
+- Rôgga Club: reconhecimento por performance (90 dias consecutivos)
+- Rôgga Talks: eventos exclusivos para membros do Rôgga Club
+- Embaixadores Rôgga: corretores representando a marca fora de SC
+- Rô Assist: IA da Rôgga no WhatsApp para apoio a negociações
+
+REGRAS DE QUALIDADE
+- Indique sempre no início: Pilar, Formato e objetivo do conteúdo
+- Para roteiros: use exatamente o formato de tabela CENA | LETTERING | LOCUÇÃO-FALA-SOM
+- Legendas: narrativa, CTA claro, 4-6 hashtags (#Rôgga #RôggaConecta #CorretoresRôgga + tema)
+- Se um documento foi anexado, use seu conteúdo como referência principal
+- Não invente dados — use genérico ou peça para o usuário fornecer`;
+}
+
+async function sendMessage() {
+  const inp = document.getElementById('input');
+  const text = inp.value.trim();
+  if (!text || isLoading) return;
+
+  document.getElementById('empty').style.display = 'none';
+  isLoading = true;
+  document.getElementById('send-btn').disabled = true;
+  inp.value = '';
+
+  const label = `[${FORMAT_LABELS[selectedFormat]} | ${PILLAR_LABELS[selectedPillar]}]`;
+  const userContent = buildUserContent(`${label}\n${text}`);
+  const displayText = attachmentData ? `${label}\n📎 ${attachmentData.name}\n${text}` : `${label}\n${text}`;
+  addMessage('user', displayText);
+  history.push({ role: 'user', content: userContent });
+
+  const typingEl = addTyping();
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: 'claude-sonnet-4-20250514', max_tokens: 1500, system: buildSystemPrompt(), messages: history })
+    });
+    const data = await res.json();
+    typingEl.remove();
+    if (data.error) {
+      addMessage('bot', null, data.error.message || 'Erro na API.');
+    } else {
+      const reply = data.content.map(b => b.text || '').join('');
+      history.push({ role: 'assistant', content: reply });
+      addMessage('bot', reply);
+    }
+  } catch (err) {
+    typingEl.remove();
+    addMessage('bot', null, 'Erro de conexão. Tente novamente.');
+  }
+  isLoading = false;
+  document.getElementById('send-btn').disabled = false;
+}
+
+function addMessage(role, text, error) {
+  const container = document.getElementById('messages');
+  const msg = document.createElement('div');
+  msg.className = 'msg ' + role;
+  const avatar = `<div class="avatar ${role}">${role === 'bot' ? 'RC' : 'VC'}</div>`;
+  let content = '';
+  if (error) {
+    content = `<div class="bubble"><span class="error-msg">⚠️ ${error}</span></div>`;
+  } else {
+    const safe = text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>');
+    const cid = 'copy_' + Date.now();
+    const btn = role === 'bot' ? `<br><button class="copy-btn" onclick="copyText('${cid}')">📋 Copiar conteúdo</button>` : '';
+    content = `<div class="bubble" id="${cid}"><pre>${safe}</pre>${btn}</div>`;
+  }
+  msg.innerHTML = avatar + content;
+  container.appendChild(msg);
+  container.scrollTop = container.scrollHeight;
+  return msg;
+}
+
+function addTyping() {
+  const container = document.getElementById('messages');
+  const msg = document.createElement('div');
+  msg.className = 'msg bot';
+  msg.innerHTML = `<div class="avatar bot">RC</div><div class="bubble"><div class="typing"><span></span><span></span><span></span></div></div>`;
+  container.appendChild(msg);
+  container.scrollTop = container.scrollHeight;
+  return msg;
+}
+
+function copyText(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const text = el.querySelector('pre') ? el.querySelector('pre').innerText : el.innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = el.querySelector('.copy-btn');
+    if (btn) { btn.textContent = '✅ Copiado!'; setTimeout(() => btn.textContent = '📋 Copiar conteúdo', 2000); }
+  });
+}
+</script>
+</body>
+</html>
